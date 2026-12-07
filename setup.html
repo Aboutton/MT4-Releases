@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MT4 Wi-Fi setup</title>
+<style>
+  :root { --bg:#0b0b0c; --card:#17171a; --line:#2a2a2f; --amb:#ff8a00; --txt:#f2f2f2; --dim:#8a8a90; --ok:#3ccf5a; --bad:#ff4040; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  main { max-width:440px; margin:0 auto; padding:28px 18px 40px; }
+  h1 { margin:0 0 4px; font-size:26px; font-style:italic; letter-spacing:1px; color:var(--amb); }
+  .sub { color:var(--dim); margin:0 0 22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  label { display:block; font-size:13px; color:var(--dim); margin:12px 0 6px; text-transform:uppercase; letter-spacing:1px; }
+  select, input { width:100%; padding:13px 12px; font-size:17px; color:var(--txt); background:#0f0f11; border:1px solid var(--line); border-radius:10px; }
+  select:focus, input:focus { outline:none; border-color:var(--amb); }
+  button { width:100%; padding:15px; font-size:18px; font-weight:700; letter-spacing:1px; border:0; border-radius:12px; background:var(--amb); color:#111; cursor:pointer; }
+  button:disabled { opacity:.4; cursor:default; }
+  .row { display:flex; gap:8px; align-items:center; margin-top:8px; color:var(--dim); font-size:14px; }
+  .row input { width:auto; }
+  #status { text-align:center; font-weight:700; font-size:18px; min-height:26px; margin-top:14px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .amb { color:var(--amb); }
+  .hide { display:none; }
+  .note { color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MT4 WI-FI SETUP</h1>
+  <p class="sub" id="hint">Connect to your gauge over Bluetooth.</p>
+
+  <div class="card" id="nobt">
+    <p>This browser can't use Bluetooth.</p>
+    <p class="note">Android, Windows, Mac: open this page in Chrome or Edge.<br>iPhone: open it in the free <b>Bluefy</b> app.</p>
+  </div>
+
+  <div class="card hide" id="step1">
+    <button id="connect">CONNECT</button>
+    <p class="note" style="margin:12px 0 0">Pick <b id="gname">MT4-xxxx</b> in the list that opens.</p>
+  </div>
+
+  <div class="card hide" id="step2">
+    <label for="net">Wi-Fi network</label>
+    <select id="net"></select>
+    <input id="manual" class="hide" placeholder="Network name" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="pass">Password</label>
+    <input id="pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="row"><input type="checkbox" id="show"><span>Show password</span></div>
+    <div style="height:16px"></div>
+    <button id="save">SAVE</button>
+  </div>
+
+  <div id="status"></div>
+</main>
+<script>
+const SVC  = "6d740001-7a1b-4c2e-9f00-4d5437424c45";
+const NETS = "6d740002-7a1b-4c2e-9f00-4d5437424c45";
+const CRED = "6d740003-7a1b-4c2e-9f00-4d5437424c45";
+const STAT = "6d740004-7a1b-4c2e-9f00-4d5437424c45";
+const OTHER = "__other__";
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+let dev, cred, stat;
+
+const g = new URLSearchParams(location.search).get("g");
+if (g && /^MT4-[0-9A-F]{4}$/i.test(g)) { $("gname").textContent = g; $("hint").textContent = "Gauge " + g; }
+
+function status(t, cls) { const s = $("status"); s.textContent = t; s.className = cls || ""; }
+
+if (navigator.bluetooth) { $("nobt").classList.add("hide"); $("step1").classList.remove("hide"); }
+
+$("connect").onclick = async () => {
+  try {
+    status("");
+    dev = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: "MT4-" }], optionalServices: [SVC] });
+    dev.addEventListener("gattserverdisconnected", () => {
+      if (!$("status").classList.contains("ok")) status("Gauge disconnected. Tap CONNECT again.", "bad");
+      $("step2").classList.add("hide"); $("step1").classList.remove("hide");
+    });
+    status("Connecting...", "amb");
+    const srv = await dev.gatt.connect();
+    const svc = await srv.getPrimaryService(SVC);
+    cred = await svc.getCharacteristic(CRED);
+    stat = await svc.getCharacteristic(STAT);
+    const nets = await svc.getCharacteristic(NETS);
+    await stat.startNotifications();
+    stat.addEventListener("characteristicvaluechanged", e => onStat(dec.decode(e.target.value)));
+    fillNets(dec.decode(await nets.readValue()));
+    $("step1").classList.add("hide"); $("step2").classList.remove("hide");
+    status("Connected to " + dev.name, "amb");
+  } catch (e) {
+    if (e.name !== "NotFoundError") status("Could not connect: " + e.message, "bad");
+  }
+};
+
+function fillNets(txt) {
+  const sel = $("net"); sel.innerHTML = "";
+  const seen = new Set();
+  txt.split("\n").map(s => s.trim()).filter(s => s && !seen.has(s) && seen.add(s)).forEach(s => sel.add(new Option(s, s)));
+  sel.add(new Option("Other network...", OTHER));
+  sel.onchange();
+}
+$("net").onchange = () => $("manual").classList.toggle("hide", $("net").value !== OTHER);
+$("show").onchange = () => $("pass").type = $("show").checked ? "text" : "password";
+
+$("save").onclick = async () => {
+  const ssid = $("net").value === OTHER ? $("manual").value.trim() : $("net").value;
+  const pass = $("pass").value;
+  if (!ssid) { status("Pick a network", "bad"); return; }
+  const data = enc.encode(ssid + "\n" + pass);
+  if (data.length > 111) { status("Name or password too long", "bad"); return; }
+  $("save").disabled = true;
+  try {
+    status("Sending...", "amb");
+    await cred.writeValueWithResponse(new Uint8Array([0x01]));
+    for (let i = 0; i < data.length; i += 18) await cred.writeValueWithResponse(data.slice(i, i + 18));
+    await cred.writeValueWithResponse(new Uint8Array([0x04]));
+  } catch (e) {
+    status("Send failed: " + e.message, "bad"); $("save").disabled = false;
+  }
+};
+
+function onStat(s) {
+  s = s.trim();
+  if (s === "TRYING") status("Gauge is connecting to Wi-Fi...", "amb");
+  else if (s === "OK") { status("Done! The gauge is on Wi-Fi.", "ok"); $("step2").classList.add("hide"); }
+  else if (s === "FAIL") { status("Wrong password or network. Try again.", "bad"); $("save").disabled = false; }
+}
+</script>
+</body>
+</html>
