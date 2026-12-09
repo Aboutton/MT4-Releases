@@ -1,9 +1,9 @@
 {
   "product": "MT4",
-  "version": "1.0",
-  "file": "firmware/MT4_V1.0.bin",
-  "size": 2021248,
-  "sha256": "fbd5af6fca21cccd0e168ffd64dbcdfea7974cbb78ad1e301228b67840fc262d",
-  "sig": "MEQCIB7V8QorI/X4UtSiYwjbsbOL7cAEOMqSFO5nE0tsiUWRAiBCNAVUJdxvTBVlYCrJdCAT5Ywni4b1bXWQSOBs8djnJw==",
-  "notes": "First MT4 release"
+  "version": "1.1",
+  "file": "firmware/MT4_V1.1.bin",
+  "size": 2028608,
+  "sha256": "c90bd2dfad0c734780a950a52797d5b01df5622f7d7482d65f23c6514b306038",
+  "sig": "MEYCIQDshVoxOBmXJyOMDiDCJw6ju7p4Hg64qgE1dCP1jaN1UQIhAMpc/tHUIYSMHF5WpUcRuGEypHSw1pFGEgOfIGyQbjaT",
+  "notes": "Shift light: 8 LEDs, all blink at shift RPM"
 }
