@@ -1,9 +1,9 @@
 {
   "product": "MT4",
-  "version": "1.3",
-  "file": "firmware/MT4_V1.3.bin",
-  "size": 1913408,
-  "sha256": "f463c2df92554ac35f0574b0749fd6853fbbe2b431b3e4aae67682f2840a8ccf",
-  "sig": "MEQCIDjwmQK27795qtBSWwbzbJhvwdZlG03NAxHUrKeVReGLAiAuZNjbKftRDlpYemW4jqxBQNWemxiwWFz53rTMqmNRvg==",
-  "notes": "Test: plain LCD gamma (brightness)"
+  "version": "1.4",
+  "file": "firmware/MT4_V1.4.bin",
+  "size": 1914352,
+  "sha256": "007ea3edf8b1ef211a8bfa5705edb772435721009370febe2328fe579c6ab178",
+  "sig": "MEQCIANeRDEEP18L9KNzW85jl6IVHzvFR+IuCDllgCdir4wJAiANdVgih1avB83p5WvhmTgaQqpS4seIGnJF4O8c6rFoKg==",
+  "notes": "CHANGE WI-FI button on the settings page"
 }
