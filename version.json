@@ -1,9 +1,9 @@
 {
   "product": "MT4",
-  "version": "1.1",
-  "file": "firmware/MT4_V1.1.bin",
-  "size": 2028608,
-  "sha256": "c90bd2dfad0c734780a950a52797d5b01df5622f7d7482d65f23c6514b306038",
-  "sig": "MEYCIQDshVoxOBmXJyOMDiDCJw6ju7p4Hg64qgE1dCP1jaN1UQIhAMpc/tHUIYSMHF5WpUcRuGEypHSw1pFGEgOfIGyQbjaT",
-  "notes": "Shift light: 8 LEDs, all blink at shift RPM"
+  "version": "1.2",
+  "file": "firmware/MT4_V1.2.bin",
+  "size": 1913616,
+  "sha256": "1dc28b8c444c7b3db5acfc47395e0a128ec1f5d127c3a7e94e78da4b5b2194af",
+  "sig": "MEUCIQDFl4x/47/Xq3csR5sVhDLExDm8OtUXx6lYnPQyUT5agAIgETku4cermhCC5Mze3qty6PPWPX+7V7oilmV6i+rwGv4=",
+  "notes": "Screen flipped, LVGL 9.1, shift settings simplified"
 }
